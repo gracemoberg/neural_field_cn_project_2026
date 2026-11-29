@@ -26,5 +26,5 @@ function par = default_par()
     par.sig_ratio = 2.5; % sig_i = sig_ratio*sig_e
 
     % misc
-    par.verbose = true;   % print kernel sanity checks
+    par.verbose = false;   % print kernel sanity checks
 end
