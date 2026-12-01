@@ -22,10 +22,11 @@ H = @(y) double(y>0); % step function
 % taking that to a higher extreme:
 %S0 = @(t) A*H(exp(sin(2*pi*t/T))-1.5); % weird thing with T = 35, K = 0.4
 % getting rid of the constant relationship between on/off time
-S0 = @(t) A*H(sin((2*pi*t^(1.25))/T)); % changing period over time
-%S0 = @(t) A*H(sin(2*pi*t/(T^(log(t)))));
+%S0 = @(t) A*H(sin((2*pi*t^(1.25))/T)); % changing period over time
+%S0 = @(t) A*H*(sin(2*pi*t/(T^(log(t)))));
 %S0 = @(t) A;
 %S0 = @(t) sin(2*pi*t/T);
+S0 = @(t) exp(t/10)*sin(2*pi*t/T);
 
 
 % forcing handles take (t,x) so spatial forcing is possible

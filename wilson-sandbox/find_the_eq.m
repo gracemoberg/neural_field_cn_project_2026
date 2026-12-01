@@ -35,14 +35,14 @@ U0 = [Ue0; Ui0];
 Ue_eq = eqpt(1:N);
 Ui_eq = eqpt(N+1:end);
 
-figure
-plot(x, Ue_eq, 'b', 'LineWidth', 2);
-hold on
-plot(x, Ui_eq, 'r', 'LineWidth', 2)
-xlabel('x')
-ylabel('Equilibrium Value U(x)')
-title('Spatial Equilibrium of Unforced Wilson-Cowan System')
-legend('Excitatory (U_e)', 'Inhibitory (U_i)')
+% figure
+% plot(x, Ue_eq, 'b', 'LineWidth', 2);
+% hold on
+% plot(x, Ui_eq, 'r', 'LineWidth', 2)
+% xlabel('x')
+% ylabel('Equilibrium Value U(x)')
+% title('Spatial Equilibrium of Unforced Wilson-Cowan System')
+% legend('Excitatory (U_e)', 'Inhibitory (U_i)')
 
 
 % finding eq for spatially homogeneous case: uncomment stuff below
@@ -66,23 +66,50 @@ legend('Excitatory (U_e)', 'Inhibitory (U_i)')
 % fprintf('eq point: (%.4f, %.4f), found near (%.4f, %.4f)\n', Ue, Ui, U0(1), U0(2))
 
 % stability testing for the spatially homogeneous system
-% a = (a_ee*Ue*(1-Ue) - 1)/tau_e;
-% b = (-a_ie*Ue*(1-Ue))/tau_e;
-% c = (a_ei*Ui*(1-Ui))/tau_i;
-% d = (-a_ii*Ui*(1-Ui)-1)/tau_i;
+Ue = Ue_eq(1);
+Ui = Ui_eq(1);
+ a = (a_ee*Ue*(1-Ue) - 1)/tau_e;
+ b = (-a_ie*Ue*(1-Ue))/tau_e;
+ c = (a_ei*Ui*(1-Ui))/tau_i;
+ d = (-a_ii*Ui*(1-Ui)-1)/tau_i;
 % 
 % p = [1, a+c, a*d-b*c]; % Represents x^2 - 2x + 1 = 0
 % r = roots(p); 
+
+tr_k = @(k) (a_ee*Ue*(1-Ue)*exp(-(sig_e^2)*(k.^2)/4) - 1)/tau_e + (-a_ii*Ui*(1-Ui)*exp(-(sig_i^2)*(k.^2)/4)-1)/tau_i;
+det_k = @(k) ((a_ee*Ue*(1-Ue)*exp(-(sig_e^2)*(k.^2)/4) - 1)/tau_e).*((-a_ii*Ui*(1-Ui)*exp(-(sig_i^2)*(k.^2)/4)-1)/tau_i) - ((-a_ie*Ue*(1-Ue)*exp(-(sig_e^2)*(k.^2)/4))/tau_e).*((a_ei*Ui*(1-Ui)*exp(-(sig_i^2)*(k.^2)/4))/tau_i);
+
+[kmin_tr, neg_tr_min] = fminsearch(@(x) -tr_k(x), 1);
+[kmin_det, det_min] = fminsearch(@(x) det_k(x), 1);
+
+fprintf('trace max: %.4f, k: %.4f\ndet min: %.4f, k: %.4f\n', -1*neg_tr_min, kmin_tr, det_min, kmin_det)
+
+%tr_k(0)
+
+k_vec = -2.5:0.1:2.5;
+tr_vec = tr_k(k_vec);
+det_vec = det_k(k_vec);
+tr_k(-5)
+tr_k(5)
+det_k(-5)
+det_k(5)
+det_k(0)
+
+figure(1)
+plot(k_vec, tr_vec)
+
+figure(2)
+plot(k_vec, det_vec)
 
 
 % func for finding the eq without assuming spatial homogeneity:
 function rhs_eqs_nonhomog = rhs_eqs(U, N, a_ee, a_ie, a_ei, a_ii, th_e, th_i, Ke_hat, Ki_hat, F, dx)
     Ue = U(1:N);
     Ui = U(N+1:end);
-    size(Ki_hat)
-    size(Ui)
-    size(Ue)
-    
+    % size(Ki_hat)
+    % size(Ui)
+    % size(Ue)
+    % 
     % use same code from model call for dealing with the conv.
     KeUe = dx*real(ifft(fft(Ue).*Ke_hat));
     KiUi = dx*real(ifft(fft(Ui).*Ki_hat));
@@ -93,3 +120,5 @@ function rhs_eqs_nonhomog = rhs_eqs(U, N, a_ee, a_ie, a_ei, a_ii, th_e, th_i, Ke
     
     rhs_eqs_nonhomog = [Ue_de; Ui_de];
 end
+
+
