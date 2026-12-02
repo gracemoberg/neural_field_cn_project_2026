@@ -1,4 +1,2 @@
-moberg-sandbox/2d_plots/videos
-  *.mp4
-moberg-sandbox/2d_plots
-  *.png
+/moberg-sandbox/2d_plots/videos/*.mp4
+/moberg-sandbox/2d_plots/*.png
