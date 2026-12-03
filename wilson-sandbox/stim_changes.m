@@ -8,7 +8,7 @@ t_plot = 5500; % set portion of run to plot
 
 % forcing parameters
 A = 0.8; % forcing amplitude
-T = 125; % forcing function period, typically testin 60 or 125
+T = 55; % forcing function period, typically testin 60 or 125
 q = 0; % feed-forward inhibition fraction (g_i = q*A in the paper)
 
 H = @(y) double(y>0); % step function
@@ -16,17 +16,21 @@ H = @(y) double(y>0); % step function
 % can define different forcing functions
 % each returns the drive at time t (scalar or 1xN)
 % paper's S(t) = A*H(sin(2*pi*t/T)-0.8)
-%S0 = @(t) A*H(sin(2*pi*t/T) - 0.8);
+%S0 = @(x,t) A*H(sin(2*pi*t/T) - 0.8)*exp(-(x.^2)/50);
+%S0 = @(x,t) A*H(sin(2*pi*t/T) - 0.8)*(sin(x/25)).^2;
+%S0 = @(x,t) A*H(sin(2*pi*t/T) - 0.8)*(1+(x/50).^2);
 % just altering the amount of the period is stimulus shown vs. not
-%S0 = @(t) A*H(sin(2*pi*t/T)-0.25);
+%S0 = @(t) H(exp(2*sin(2*pi*t/T))-0.5);
 % taking that to a higher extreme:
 %S0 = @(t) A*H(exp(sin(2*pi*t/T))-1.5); % weird thing with T = 35, K = 0.4
 % getting rid of the constant relationship between on/off time
-%S0 = @(t) A*H(sin((2*pi*t^(1.25))/T)); % changing period over time
+%S0 = @(t) A*H(sin((2*pi*t^(1/2))/T)); % changing period over time
 %S0 = @(t) A*H*(sin(2*pi*t/(T^(log(t)))));
 %S0 = @(t) A;
-%S0 = @(t) sin(2*pi*t/T);
-S0 = @(t) exp(t/10)*sin(2*pi*t/T);
+S0 = @(t) A*H(exp(sin(2*pi*t^(3/2)/T))-1.5);
+%S0 = @(t) exp(t/10)*sin(2*pi*t/T);
+eq_str = erase(func2str(S0), '@(x,t)'); 
+
 
 
 % forcing handles take (t,x) so spatial forcing is possible
@@ -57,10 +61,10 @@ Ui0 = rand(1,par.N); % large random
 
 figure;
 imagesc(x, t(t>=t_plot), hist_e(t>=t_plot,:)); axis xy; colorbar
-xlabel('x'); ylabel('t (ms)'); title(sprintf('U_e, T = %g ms', T))
+xlabel('x'); ylabel('t (ms)'); title(sprintf('U_e, T = %g ms, S(t) = %s', T, eq_str))
 figure;
 imagesc(x, t(t>=t_plot), hist_i(t>=t_plot,:)); axis xy; colorbar
-xlabel('x'); ylabel('t (ms)'); title(sprintf('U_i, T = %g ms', T))
+xlabel('x'); ylabel('t (ms)'); title(sprintf('U_i, T = %g ms, S(t) = %s', T, eq_str))
 
 % pattern measure D from the paper over the last 10 periods (D = 0 means no pattern)
 dx = x(2) - x(1);

@@ -8,7 +8,7 @@ t_plot = 5000; % set portion of run to plot
 
 % forcing parameters
 A = 0.8; % forcing amplitude
-T = 42; % forcing function period
+T = 130; % forcing function period
 q = 0; % feed-forward inhibition fraction (g_i = q*A in the paper)
 
 H = @(y) double(y>0); % step function
