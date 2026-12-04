@@ -1,5 +1,3 @@
-
-
 function [x,y,t,hist_e,hist_i,t_store] = run_flicker_2d(forcing_e, forcing_i, par, Ue, Ui)
 
     N = par.N;

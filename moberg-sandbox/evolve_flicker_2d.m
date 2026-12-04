@@ -8,12 +8,12 @@ par.t_store_start = 5500;
 par.store_stride = 25;     % store/display every 5 time steps
 
 % video controls
-par.live_video = true;    % display simulation live
-par.save_video = true;   % save animation to MP4
+par.live_video = false;    % display simulation live
+par.save_video = false;   % save animation to MP4
 
 % forcing parameters
 A = 0.8;
-T = 40;
+T = 130;
 q = 0;
 
 H = @(y) double(y>0);
@@ -49,18 +49,18 @@ tic
 fprintf('run_flicker_2d took %.1f s\n',toc);
 
 % plot initial condition
-figure('Name','Initial Condition','NumberTitle','off', ...
-    'Position',[100 100 900 900]);
-
-imagesc(x,y,Ue0);
-axis xy image;
-xlim([x(1) x(end)]);
-ylim([y(1) y(end)]);
-
-xlabel('x');
-ylabel('y');
-title('Initial Condition: U_e');
-colorbar;
+% figure('Name','Initial Condition','NumberTitle','off', ...
+%     'Position',[100 100 900 900]);
+% 
+% imagesc(x,y,Ue0);
+% axis xy image;
+% xlim([x(1) x(end)]);
+% ylim([y(1) y(end)]);
+% 
+% xlabel('x');
+% ylabel('y');
+% title('Initial Condition: U_e');
+% colorbar;
 
 % view a few snapshots
 figure;
@@ -87,3 +87,12 @@ for j = 1:numel(frames)
 end
 
 D = mean(Dvals)
+
+% final-time plot
+figure('Name','Final Time','NumberTitle','off', ...
+    'Position',[1100 100 900 900]);
+
+imagesc(x,y,hist_e(:,:,end));
+axis xy image;
+axis off;
+title(sprintf('T = %g',T));
